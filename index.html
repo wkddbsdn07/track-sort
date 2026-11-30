@@ -1,45 +1,129 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Cache-Control" content="no-store"><title>TrackSort — 음악 재생목록 정리</title><style>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>TrackSort — 음악 재생목록 정리</title><style>
 :root{color-scheme:dark;--bg:#101216;--panel:#181b21;--border:#303640;--muted:#a7aebc;--accent:#a9f3bf;--text:#f3f5f7}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 system-ui,sans-serif}main{max-width:980px;margin:auto;padding:25px 18px 70px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--border);padding-bottom:20px;margin-bottom:25px}.brand{font-weight:800;letter-spacing:-.05em;font-size:25px}.brand span{color:var(--accent)}.tag{font-size:12px;color:var(--muted);border:1px solid var(--border);padding:4px 9px;border-radius:4px}h1{font-size:clamp(27px,5vw,42px);line-height:1.2;margin:12px 0;letter-spacing:-.06em}h2{font-size:17px;margin:0 0 12px}p{margin:8px 0;color:var(--muted)}.panel{background:var(--panel);border:1px solid var(--border);padding:20px;margin:16px 0;border-radius:8px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}.cols .panel{margin:0}label{display:block;font-size:13px;color:var(--muted);margin:10px 0 6px}input,textarea,select,button{font:inherit}input,textarea,select{background:#111319;color:var(--text);border:1px solid #424956;padding:10px;width:100%;border-radius:4px}textarea{resize:vertical;min-height:110px}button{border:1px solid var(--border);background:#252b34;color:var(--text);border-radius:4px;cursor:pointer;padding:10px 14px;font-weight:650}button.primary{background:var(--accent);color:#13241a;border-color:var(--accent)}button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.small{font-size:12px;color:var(--muted)}.status{border-left:2px solid var(--accent);padding:7px 12px;margin-top:15px;white-space:pre-wrap;overflow-wrap:anywhere}.song{border-top:1px solid var(--border);padding:15px 0;display:grid;gap:8px}.song:first-child{border-top:0}.song strong{overflow-wrap:anywhere}.song .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pill{color:var(--accent);font-size:12px}details{margin-top:12px}summary{cursor:pointer;color:var(--muted)}a{color:var(--accent)}footer{border-top:1px solid var(--border);padding-top:15px;margin-top:25px}#output:empty:before{content:'아직 분류할 곡이 없어요.';color:var(--muted)}@media(max-width:650px){.cols,.song .row{grid-template-columns:1fr}main{padding:18px 12px 40px}.panel{padding:15px}header{margin-bottom:15px}}
-</style></head><body><main><header><div class="brand">Track<span>Sort</span></div><div class="tag" id="mode">오프라인 모드</div></header><h1>좋아하는 음악,<br>어울리는 재생목록으로.</h1><p>곡명과 가수를 입력하면 재생목록 이름과 수록곡을 바탕으로 분류를 제안합니다.</p>
-<div class="cols"><section class="panel"><h2>01 / 재생목록 연결</h2><p class="small">로그인 없이도 분류를 체험할 수 있습니다. 실제 추가는 Google 연결이 필요합니다.</p><details id="config"><summary>Google OAuth 설정</summary><label for="client">공개 웹 OAuth 클라이언트 ID (비밀번호 아님)</label><input id="client" autocomplete="off" placeholder="…apps.googleusercontent.com" spellcheck="false"><p class="small">배포자가 설정한 ID는 자동 적용됩니다. 개인용 비밀 키는 입력하지 마세요.</p></details><div class="actions"><button class="primary" id="connect">Google 연결</button><button id="disconnect" disabled>연결 해제</button></div><label for="lists">분류할 재생목록 / 키워드 (한 줄에 하나)</label><textarea id="lists" autocomplete="off" spellcheck="false">J-POP | jpop, j-pop, 일본, ボカロ, vocaloid
-발라드 | ballad, 발라드, acoustic, 어쿠스틱
-팝 | pop, 팝, english
-밴드 | rock, band, 밴드, 록
-잔잔한 음악 | lofi, piano, 피아노, 잔잔, chill</textarea><p class="small">Google 연결 시 내 재생목록으로 대체됩니다. | 뒤에 분류용 키워드를 적을 수 있습니다.</p></section>
-<section class="panel"><h2>02 / 좋아하는 곡 입력</h2><label for="songs">곡명 · 가수 · 분위기 (한 줄에 한 곡, 최대 10곡)</label><textarea id="songs" autocomplete="off" placeholder="곡명 - 가수 | J-POP, 밴드&#10;곡명 - 가수 | 잔잔한 음악" spellcheck="false"></textarea><p class="small">분위기는 선택 사항입니다. 휴대폰 키보드의 음성 입력도 사용할 수 있습니다.</p><div class="actions"><button class="primary" id="sort">자동 분류</button><button id="clear">입력 초기화</button></div><div id="status" role="status" aria-live="polite" class="status">로그인 없이 분류 가능 · 데이터는 이 탭의 메모리에만 존재합니다.</div></section></div>
-<section class="panel"><h2>03 / 분류 결과</h2><p class="small">검색 결과와 추천 재생목록을 확인하세요. 분류 근거가 부족하면 직접 선택할 수 있습니다.</p><div id="output"></div><div class="actions"><button class="primary" id="save" disabled>선택한 곡을 YouTube에 추가</button></div></section>
-<footer><details><summary>개인정보 및 서비스 안내</summary><p>이 앱은 별도 계정, 서버 데이터베이스, 분석 도구, 쿠키 또는 브라우저 영구 저장소를 사용하지 않습니다. 곡 입력과 불러온 재생목록, 일시적인 OAuth 토큰은 탭의 메모리에서만 처리되며 초기화 또는 연결 해제 시 해당 데이터가 지워집니다. 새로고침해도 앱 상태가 초기화됩니다. Google 연결 시 Google Identity Services와 YouTube Data API에 직접 요청합니다. 추가한 곡은 Google의 YouTube 계정에 저장되며, Google과 호스팅 제공자의 자체 처리 및 로그는 이 앱이 제어하지 않습니다. Google 로그인 동의는 <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">Google 계정 권한 관리</a>에서도 취소할 수 있습니다.</p><p><a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google 개인정보처리방침</a> · <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">YouTube 서비스 약관</a> · TrackSort는 Google/YouTube 공식 제품이 아닙니다.</p></details></footer></main><script>
+
+.track{display:grid;grid-template-columns:35px minmax(0,1fr) auto;gap:12px;align-items:center;border-top:1px solid var(--border);padding:13px 0}.track .small{overflow-wrap:anywhere}.track b{overflow-wrap:anywhere}.index{color:var(--muted);font-variant-numeric:tabular-nums}.group{color:var(--accent);font-size:12px;padding:4px 8px;border:1px solid var(--border);border-radius:4px}.hint{font-size:12px}.hidden,[hidden]{display:none!important}#summary{color:var(--accent)}.actions button{min-height:44px}#status{min-height:42px} .track input{width:20px;height:20px} </style></head>
+<body><main><header><div class="brand">Track<span>Sort</span></div><div class="tag">로그인 없이 분석</div></header><h1>좋아하는 음악,<br>내 취향대로 정리.</h1><p>공개 재생목록의 곡을 불러와 원하는 취향에 맞춰 정렬하세요. 저장할 때만 Google 연결이 필요합니다.</p>
+<section class="panel"><h2>01 / 재생목록 불러오기</h2><label for="link">YouTube 또는 YouTube Music 공유 링크</label><input type="url" id="link" autocomplete="off" placeholder="https://music.youtube.com/playlist?list=…"><p class="small">공개 또는 일부 공개 목록 · 최대 200개 항목 · 자동 믹스 및 비공개 목록은 미지원</p><div class="actions"><button class="primary" id="load">목록 불러오기</button><button id="demo">예시로 체험</button></div><p id="source" aria-live="polite"></p></section>
+<section class="panel"><h2>02 / 취향 설정</h2><label for="taste">좋아하는 노래, 가수, 장르 또는 분위기</label><textarea id="taste" autocomplete="off" placeholder="예: 버추얼 아이돌, J-POP, 신나는 밴드"></textarea><label for="mode">정렬 방식</label><select id="mode"><option value="taste">취향 일치순</option><option value="genre">장르별</option><option value="mood">분위기별</option><option value="title">제목순</option><option value="original">기존 순서</option></select><div class="actions"><button class="primary" id="sort" disabled>자동 분석 및 정렬</button><button id="reset">초기화</button></div><div id="status" role="status" aria-live="polite" class="status">재생목록 링크를 입력하세요.</div><p class="small">제목·채널명 키워드 기반 추정입니다. 음원 자체나 실제 BPM을 분석하지 않습니다.</p></section>
+<section class="panel"><h2>03 / 정렬 결과</h2><p id="summary">아직 불러온 곡이 없습니다.</p><div id="output"></div><div class="actions"><button id="copy" disabled>곡 목록 복사</button><button class="primary" id="save" disabled>새 YouTube 재생목록에 저장</button></div><label for="newname">새 재생목록 이름</label><input id="newname" maxlength="100" autocomplete="off" placeholder="TrackSort 정렬 목록"><p class="small">저장할 때만 Google의 권한 동의 창이 열립니다. 새 비공개 재생목록을 만들며 원본은 변경하지 않습니다.</p></section>
+<footer><details><summary>개인정보 및 서비스 안내</summary><p>TrackSort는 회원가입, 데이터베이스, 분석 도구, 쿠키, localStorage를 사용하지 않습니다. 입력 및 결과는 탭 메모리에만 존재합니다. 공개 목록을 읽을 때 목록 ID만 서비스 서버에 보내며 곡 취향과 OAuth 토큰은 서비스 서버에 보내지 않습니다. 실제 저장은 Google에 직접 요청합니다. 호스팅 및 Google 자체의 접속 로그와 Google 계정에 저장된 목록은 별개입니다. <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google 개인정보처리방침</a> · <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">YouTube 서비스 약관</a> · <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">Google 권한 관리</a>. Google/YouTube 공식 제품이 아닙니다.</p></details></footer></main><script>
+
 'use strict';
-// 배포 시 공개 OAuth 클라이언트 ID만 설정. client secret을 절대 넣지 말 것.
-const PUBLIC_CLIENT_ID = '';
-const $=id=>document.getElementById(id);
-const defaults=$('lists').value;
-let token=null, expiration=0, playlists=[], rows=[], busy=false, epoch=0, expiryTimer=null;
-const SCOPE='https://www.googleapis.com/auth/youtube.force-ssl';
-const status=s=>{$('status').textContent=s};
-function norm(s){return String(s||'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim()}
-function words(s){return [...new Set(norm(s).split(' ').filter(w=>w.length>1&&!['official','video','music','lyrics','audio','cover','topic','the','feat','mv','노래','영상','가사','뮤직','비디오','재생목록'].includes(w)))];}
-function splitLists(text){return text.split(/\n/).map(l=>l.trim()).filter(Boolean).map(l=>{let [name,...tags]=l.split('|');return {name:name.trim(),tags:tags.join('|').split(',').map(x=>x.trim()).filter(Boolean)}}).filter(x=>x.name)}
-function parseInput(line){const [query,...tags]=line.split('|');return {query:query.trim(),hint:tags.join(' ').trim()}}
-function rules(name){let s=norm(name), a=[];const map=[[/j ?pop|일본|제이팝|보컬로이드|ボカロ/,['j pop','jpop','일본','japanese','ボカロ','vocaloid','歌ってみた']],[/버튜버|버추얼|vtuber|virtual/,['버튜버','버추얼','vtuber','virtual','歌ってみた','hololive','nijisanji']],[/발라드|ballad/,['발라드','ballad','acoustic','어쿠스틱']],[/밴드|rock|band|록/,['밴드','rock','band','록']],[/잔잔|힐링|chill|lofi|피아노|relax/,['잔잔','chill','lofi','piano','피아노','relax','ambient']],[/팝|pop/,['pop','팝','english']],[/힙합|hip ?hop|랩/,['힙합','hip hop','rap','랩']],[/한국|k ?pop|케이팝/,['k pop','kpop','한국','케이팝','korean']]];for(const [re,items] of map)if(re.test(s))a.push(...items);return a}
-function includesPhrase(hay,needle){let n=norm(needle);return !!n&&(' '+norm(hay)+' ').includes(' '+n+' ')}
-function classify(song,lists){const meta=[song.query,song.title,song.channel,song.description,song.hint].join(' ');const ch=norm(song.channel);const sw=words([song.query,song.title,song.channel].join(' '));let scores=lists.map(p=>{let score=0,reasons=[];if(song.id&&p.ids?.has(song.id))return {p,score:1000,why:'이미 포함된 곡'};let keys=[...new Set([p.name,...(p.tags||[]),...rules(p.name)])];let hits=keys.filter(k=>includesPhrase(meta,k));let explicit=keys.filter(k=>includesPhrase(song.hint,k));if(hits.length){score+=Math.min(12,hits.length*3);reasons.push('키워드: '+hits.slice(0,3).join(', '))}if(explicit.length){score+=12;reasons.push('입력한 분위기 일치')}if(ch&&p.channels?.has(ch)){score+=15;reasons.push('같은 채널의 수록곡')}let shared=sw.filter(w=>p.terms?.has(w));if(shared.length>=2){score+=Math.min(8,shared.length*2);reasons.push('수록곡과 유사한 제목/가수')}return {p,score,why:reasons.join(' · ')}}).sort((a,b)=>b.score-a.score);let a=scores[0],b=scores[1];if(!a||a.score<3)return {p:null,why:'분류 근거 부족 — 직접 선택'};if(b&&a.score===b.score&&a.score<1000)return {p:null,why:'여러 목록의 점수가 같음 — 직접 선택'};return a}
-function clearRows(){rows=[];render()}
-function clearSession(){epoch++;token=null;expiration=0;clearTimeout(expiryTimer);playlists=[];rows=[];busy=false;$('lists').value=defaults;$('songs').value='';$('mode').textContent='오프라인 모드';render();updateControls()}
-function updateControls(){const online=!!token&&Date.now()<expiration;$('connect').disabled=busy||online;$('disconnect').disabled=!online;$('sort').disabled=busy;$('clear').disabled=busy;$('save').disabled=busy||!online||!rows.some(r=>r.song?.id&&r.target&&!r.done);$('lists').readOnly=busy;$('songs').readOnly=busy;}
-async function loadGIS(){if(window.google?.accounts?.oauth2)return;await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=resolve;s.onerror=()=>reject(Error('Google 로그인 라이브러리를 불러오지 못했습니다.'));document.head.append(s)})}
-function auth(){const cid=($('client').value||PUBLIC_CLIENT_ID).trim();if(!/^[\w.-]+\.apps\.googleusercontent\.com$/.test(cid)){$('config').open=true;status('먼저 배포용 Google OAuth 클라이언트 ID를 설정하세요.');return}if(location.protocol==='file:'){status('Google 연결은 등록된 HTTPS 주소 또는 localhost에서 실행해야 합니다. 오프라인 분류는 계속 사용할 수 있습니다.');return}const start=()=>{let e=epoch;const c=google.accounts.oauth2.initTokenClient({client_id:cid,scope:SCOPE,include_granted_scopes:false,callback:async r=>{if(e!==epoch)return;if(r.error){status('Google 연결 실패: '+r.error);return}if(!r.access_token||!google.accounts.oauth2.hasGrantedAllScopes(r,SCOPE)){status('재생목록 접근 권한을 허용해야 합니다.');return}token=r.access_token;expiration=Date.now()+Number(r.expires_in||3600)*1000;expiryTimer=setTimeout(()=>{clearSession();status('연결이 만료되어 탭 데이터를 지웠습니다.')},Math.max(0,expiration-Date.now()));$('mode').textContent='YouTube 연결됨';await run(loadPlaylists)},error_callback:r=>status('Google 연결 창 오류: '+(r.type||'다시 시도하세요'))});c.requestAccessToken({prompt:'consent'})};if(window.google?.accounts?.oauth2){start()}else{status('Google 연결 준비 중… 로딩 후 연결 버튼을 한 번 더 눌러주세요.');loadGIS().then(()=>status('준비 완료. Google 연결을 다시 눌러주세요.')).catch(e=>status(e.message))}}
-async function api(path,params={},body,session=epoch){if(session!==epoch||!token||Date.now()>=expiration)throw Error('Google 연결이 종료되었습니다.');const u=new URL('https://www.googleapis.com/youtube/v3/'+path);Object.entries(params).forEach(([k,v])=>u.searchParams.set(k,v));const r=await fetch(u,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+token,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});let d=await r.json();if(session!==epoch)throw Error('연결이 종료되었습니다.');if(!r.ok)throw Error(d.error?.message||'YouTube API 오류 '+r.status);return d}
-async function pages(path,params,session){let all=[],page;do{let r=await api(path,{...params,maxResults:'50',...(page?{pageToken:page}:{})},undefined,session);all.push(...(r.items||[]));page=r.nextPageToken;}while(page);return all}
-async function loadPlaylists(e){let list=await pages('playlists',{part:'snippet',mine:'true'},e);playlists=[];for(let x of list){status('재생목록 확인 중: '+x.snippet.title);let p={id:x.id,name:x.snippet.title,tags:[],ids:new Set(),channels:new Set(),terms:new Set(),loaded:false};try{const items=await pages('playlistItems',{part:'snippet,contentDetails',playlistId:p.id},e);for(let i of items){const s=i.snippet||{};const id=i.contentDetails?.videoId||s.resourceId?.videoId;if(id)p.ids.add(id);const ch=norm(s.videoOwnerChannelTitle);if(ch)p.channels.add(ch);for(let w of words(s.title+' '+(s.videoOwnerChannelTitle||'')))p.terms.add(w)}p.loaded=true}catch(err){if(e!==epoch)throw err;}if(e!==epoch)return;playlists.push(p)}$('lists').value=playlists.map(p=>p.name.replace(/[\r\n|]/g,' ')).join('\n');clearRows();status('재생목록 '+playlists.length+'개 연결 완료'+(playlists.some(p=>!p.loaded)?' · 일부 수록곡을 불러오지 못했습니다. 해당 목록은 추가 대상에서 제외됩니다.':''));}
-function activeLists(){let typed=splitLists($('lists').value);if(!token)return typed.map((p,i)=>({...p,id:'local-'+i}));return playlists.filter(p=>p.loaded).map(p=>({...p,tags:typed.find(t=>norm(t.name)===norm(p.name))?.tags||[]}))}
-function suggest(r){let result=classify({...r.song,...r.input},r.lists);r.target=result.p?.id||'';r.why=result.why;r.done=false}
-function cleanHTML(s){const t=document.createElement('textarea');t.innerHTML=String(s||'');return t.value}
-async function searchSongs(e){let lines=$('songs').value.split(/\n/).map(parseInput).filter(s=>s.query);if(!lines.length)throw Error('곡명을 입력하세요.');if(lines.length>10)throw Error('한 번에 최대 10곡까지 입력해 주세요.');let lists=activeLists();if(!lists.length)throw Error('분류할 재생목록이 없습니다.');rows=[];for(let input of lines){let r={input,lists,results:[],song:{title:input.query},target:'',why:'',done:false};if(token){status('YouTube 검색 중: '+input.query);try{const result=await api('search',{part:'snippet',type:'video',videoCategoryId:'10',maxResults:'5',q:input.query},undefined,e);r.results=(result.items||[]).map(x=>({id:x.id.videoId,title:cleanHTML(x.snippet.title),channel:cleanHTML(x.snippet.channelTitle),description:cleanHTML(x.snippet.description)})).filter(x=>x.id);r.song=r.results[0]||{title:input.query};}catch(err){if(e!==epoch)throw err;r.error=err.message;}}if(e!==epoch)return;suggest(r);rows.push(r);render()}status('분류 완료 · '+rows.length+'곡. 검색 결과와 추천 목록을 확인하세요.');}
-function el(tag,text){let x=document.createElement(tag);if(text!==undefined)x.textContent=text;return x}
-function opt(v,t){let x=el('option',t);x.value=v;return x}
-function render(){let out=$('output');out.replaceChildren();for(const r of rows){let box=el('div');box.className='song';box.append(el('strong',r.input.query));let row=el('div');row.className='row';let left=el('div'),right=el('div');left.append(el('label','검색된 곡'));if(r.results.length){let s=el('select');s.setAttribute('aria-label','검색된 곡');for(const v of r.results)s.append(opt(v.id,v.title+' — '+v.channel));s.value=r.song.id;s.disabled=busy||r.done;s.onchange=()=>{r.song=r.results.find(v=>v.id===s.value);suggest(r);render()};left.append(s)}else{left.append(el('p',r.error?'검색 오류: '+r.error:token?'검색 결과 없음':'오프라인 입력 곡'));}right.append(el('label','추가할 재생목록'));let sel=el('select');sel.setAttribute('aria-label','추가할 재생목록');sel.append(opt('','직접 선택 / 건너뛰기'));for(const p of r.lists)sel.append(opt(p.id,p.name+(r.song.id&&p.ids?.has(r.song.id)?' (이미 포함)':'')));sel.value=r.target;sel.disabled=busy||r.done;sel.onchange=()=>{r.target=sel.value;r.why='직접 선택';render()};right.append(sel);row.append(left,right);box.append(row);let note=el('span',r.done?r.doneText:r.why);note.className='pill';box.append(note);out.append(box)}updateControls()}
-async function saveSongs(e){let added=0,skipped=0,failed=0;for(let r of rows){if(!r.song?.id||!r.target||r.done)continue;let p=playlists.find(p=>p.id===r.target&&p.loaded);if(!p)continue;if(p.ids.has(r.song.id)){r.done=true;r.doneText='중복 제외 · 이미 포함';skipped++;continue;}try{await api('playlistItems',{part:'snippet'},{snippet:{playlistId:p.id,resourceId:{kind:'youtube#video',videoId:r.song.id}}},e);p.ids.add(r.song.id);r.done=true;r.doneText='추가 완료 · '+p.name;added++;}catch(err){if(e!==epoch)throw err;r.why='추가 실패: '+err.message;failed++}render()}status(`추가 ${added}곡 · 중복 제외 ${skipped}곡 · 실패 ${failed}곡`)}
-async function run(fn){if(busy)return;busy=true;const e=epoch;render();try{await fn(e)}catch(err){if(e===epoch)status(err.message)}finally{if(e===epoch){busy=false;render()}}}
-$('connect').onclick=auth;$('disconnect').onclick=()=>{let old=token;clearSession();$('client').value=PUBLIC_CLIENT_ID;status('연결을 해제하고 앱 메모리 데이터를 초기화했습니다.');if(old&&window.google?.accounts?.oauth2)google.accounts.oauth2.revoke(old,()=>{});};$('sort').onclick=()=>run(searchSongs);$('save').onclick=()=>run(saveSongs);$('clear').onclick=()=>{$('songs').value='';clearRows();status('곡 입력과 분류 결과를 초기화했습니다.')};$('client').value=PUBLIC_CLIENT_ID;updateControls();
+const $=id=>document.getElementById(id), status=s=>{$('status').textContent=s};
+let tracks=[],result=[],busy=false,demo=false,config={},saved=false,epoch=0;
+const selected=new Set();
+const norm=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const groups=[
+ ['버추얼 / 보컬로이드',/버추얼|버튜버|vtuber|virtual|hololive|nijisanji|vocaloid|ボカロ|初音ミク|歌ってみた/i],
+ ['J-POP',/j[\s-]?pop|일본|제이팝|japanese|[\u3040-\u30ff]/i],
+ ['K-POP',/k[\s-]?pop|케이팝|한국|아이돌|korean/i],
+ ['록 / 밴드',/rock|band|밴드|록|metal/i],
+ ['힙합',/hip[\s-]?hop|rap|힙합|랩/i],
+ ['발라드',/ballad|발라드|acoustic|어쿠스틱/i],
+ ['팝',/\bpop\b|팝/i]
+];
+const moods=[
+ ['잔잔한',/chill|lofi|lo-fi|piano|잔잔|힐링|피아노|acoustic|relax|ambient/i],
+ ['신나는',/dance|upbeat|energetic|신나는|댄스|edm|rock|밴드/i],
+ ['감성적인',/ballad|sad|감성|발라드|슬픈/i]
+];
+const meta=t=>t.title+' '+t.artist;
+const group=(t,table)=>table.find(([,r])=>r.test(meta(t)))?.[0]||'미분류';
+function score(t,q){
+  const text=norm(meta(t));const query=norm(q);if(!query)return 0;
+  let n=0;
+  for(const word of new Set(query.split(' ').filter(w=>w.length>1))){if(text.includes(word))n+=2;}
+  for(const [_,re] of [...groups,...moods])if(re.test(q)&&re.test(meta(t)))n+=3;
+  return n;
+}
+function playlistId(s){
+  const u=new URL(s.trim());
+  if(u.protocol!=='https:'||!['youtube.com','www.youtube.com','m.youtube.com','music.youtube.com','youtu.be'].includes(u.hostname)||u.username||u.password||u.port)throw Error('올바른 YouTube 공유 링크를 입력하세요.');
+  const id=u.searchParams.get('list')||'';
+  if(!/^(PL|UU|OLAK5uy_)[A-Za-z0-9_-]{10,100}$/.test(id))throw Error('공개 또는 일부 공개 일반 재생목록 링크를 입력하세요. 자동 믹스는 지원하지 않습니다.');
+  return id;
+}
+function controls(){for(const k of ['load','demo','reset','link','taste','mode','newname'])$(k).disabled=busy;$('sort').disabled=busy||!tracks.length;$('copy').disabled=busy||!selected.size;$('save').disabled=busy||demo||saved||!selected.size;}
+function render(){
+  $('output').replaceChildren();
+  const frag=document.createDocumentFragment();
+  result.forEach((t,i)=>{const row=document.createElement('div');row.className='track';
+    const ix=document.createElement('span');ix.className='index';ix.textContent=String(i+1).padStart(2,'0');
+    const info=document.createElement('div'),name=document.createElement('b'),detail=document.createElement('div');
+    name.textContent=t.title;detail.className='small';detail.textContent=[t.artist,t.category,t.score?'취향 일치 '+t.score:''].filter(Boolean).join(' · ');info.append(name,detail);
+    const check=document.createElement('input');check.type='checkbox';check.checked=selected.has(t.id);check.disabled=busy||saved;check.setAttribute('aria-label',t.title+' 선택');check.onchange=()=>{if(check.checked)selected.add(t.id);else selected.delete(t.id);summary();controls()};row.append(ix,info,check);frag.append(row);
+  });
+  $('output').append(frag);summary();controls();
+}
+function summary(){$('summary').textContent=result.length?result.length+'곡 · '+selected.size+'곡 선택':'아직 불러온 곡이 없습니다.'}
+function setTracks(items,title){
+  const map=new Map();for(const t of items)if(!map.has(t.id))map.set(t.id,t);
+  tracks=[...map.values()];selected.clear();tracks.forEach(t=>selected.add(t.id));saved=false;
+  $('source').textContent=title+' · '+tracks.length+'곡 · 중복 '+(items.length-tracks.length)+'개 제외';
+  $('newname').value=(title+' - TrackSort').slice(0,100);
+  sort(false);
+}
+function sort(notify=true){
+  const q=$('taste').value.slice(0,1000),mode=$('mode').value;
+  result=tracks.map(t=>({...t,score:score(t,q),category:group(t,mode==='mood'?moods:groups)}));
+  const cmp=(a,b)=>a.localeCompare(b,'ko',{numeric:true});
+  result.sort((a,b)=>{if(mode==='title')return cmp(a.title,b.title)||a.position-b.position;if(mode==='original')return a.position-b.position;if(mode==='genre'||mode==='mood')return (a.category==='미분류')-(b.category==='미분류')||cmp(a.category,b.category)||b.score-a.score||a.position-b.position;return b.score-a.score||a.position-b.position});
+  render();if(notify)status('정렬 완료. 제목 및 가수·채널명 키워드 기준입니다.');
+}
+async function run(fn){if(busy)return;busy=true;render();try{await fn()}catch(e){status(e.message||'처리 중 오류가 발생했습니다.')}finally{busy=false;render()}}
+async function getConfig(){const r=await fetch('/api/playlist',{cache:'no-store',credentials:'omit'});if(!r.ok)throw Error('서비스 설정을 불러올 수 없습니다.');return r.json()}
+async function load(){
+  const id=playlistId($('link').value);status('공개 목록 확인 중…');
+  const r=await fetch('/api/playlist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id}),cache:'no-store',credentials:'omit'});
+  const d=await r.json();if(!r.ok)throw Error(d.error||'목록을 불러오지 못했습니다.');
+  demo=false;setTracks(d.tracks,d.title);
+  status('목록 불러오기 완료. '+(d.truncated?'처음 200개 항목만 표시합니다. ':'')+(d.skipped?d.skipped+'개 비공개/삭제 항목 제외. ':'')+'취향을 입력하고 정렬하세요.');
+}
+function showDemo(){demo=true;setTracks([
+ {id:'example1',title:'별빛 라이브',artist:'예시 VTuber',position:0},
+ {id:'example2',title:'Quiet Piano',artist:'예시 채널',position:1},
+ {id:'example3',title:'Summer Rock',artist:'예시 Band',position:2},
+ {id:'example4',title:'夜の歌 — J-POP',artist:'예시 가수',position:3},
+ {id:'example5',title:'봄날 발라드',artist:'예시 가수',position:4}
+ ],'가상 예시 재생목록');status('가상 데이터 체험 중 · 실제 YouTube 저장은 공개 목록을 불러온 후 가능합니다.')}
+function reset(){epoch++;tracks=[];result=[];selected.clear();demo=false;saved=false;for(const id of ['link','taste','newname'])$(id).value='';$('mode').value='taste';$('source').textContent='';render();status('입력과 결과를 지웠습니다.')}
+function loadGIS(){if(window.google?.accounts?.oauth2)return Promise.resolve();return new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=resolve;s.onerror=()=>reject(Error('Google 로그인 창을 불러오지 못했습니다.'));document.head.append(s)})}
+const scope='https://www.googleapis.com/auth/youtube.force-ssl';
+async function saveWithToken(token){
+  const items=result.filter(t=>selected.has(t.id));
+  const title=$('newname').value.trim()||'TrackSort 정렬 목록';
+  async function request(path,body,part='snippet'){
+    const r=await fetch('https://www.googleapis.com/youtube/v3/'+path+'?part='+encodeURIComponent(part),{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body),credentials:'omit',cache:'no-store'});
+    const data=await r.json();if(!r.ok)throw Error(r.status===403?'권한 또는 API 할당량이 부족합니다.':'YouTube 저장 오류 '+r.status);return data;
+  }
+  const p=await request('playlists',{snippet:{title},status:{privacyStatus:'private'}},'snippet,status');
+  if(!p.id)throw Error('새 재생목록 생성 결과를 확인할 수 없습니다.');
+  saved=true;
+  let count=0,fail=0;
+  for(const t of items){
+    try{await request('playlistItems',{snippet:{playlistId:p.id,resourceId:{kind:'youtube#video',videoId:t.id}}});count++;}
+    catch(e){fail++;if(/할당량|권한/.test(e.message)){fail+=items.length-count-fail;break;}}
+    status('저장 중 '+(count+fail)+' / '+items.length+'곡');
+  }
+  status('새 비공개 목록 생성 완료: '+title+' · '+count+'곡 저장'+(fail?' · '+fail+'곡 미저장. YouTube에서 확인하세요.':'')+' · 원본 변경 없음');
+}
+function startSave(){
+  if(busy||saved||demo||!selected.size)return;
+  if(!config.clientId||!window.google?.accounts?.oauth2){
+    run(async()=>{config=await getConfig();if(!config.clientId)throw Error('저장 기능은 운영자의 Google OAuth 설정 후 이용할 수 있습니다. 분석과 복사는 계속 가능합니다.');await loadGIS();status('Google 연결 준비 완료. 저장 버튼을 한 번 더 눌러주세요.')});return;
+  }
+  const e=epoch;
+  try{
+    const client=google.accounts.oauth2.initTokenClient({client_id:config.clientId,scope,include_granted_scopes:false,callback:r=>{
+      if(e!==epoch)return;
+      if(r.error||!r.access_token||!google.accounts.oauth2.hasGrantedAllScopes(r,scope)){status('저장 권한을 받지 못했습니다.');return;}
+      const token=r.access_token;
+      run(async()=>{try{await saveWithToken(token)}finally{google.accounts.oauth2.revoke(token,()=>{});}});
+    },error_callback:()=>status('Google 연결이 취소되었거나 창을 열 수 없습니다.')});
+    client.requestAccessToken({prompt:'consent'});
+  }catch(e){status('Google 연결을 시작하지 못했습니다.')}
+}
+$('load').onclick=()=>run(load);$('demo').onclick=showDemo;$('sort').onclick=()=>sort();$('reset').onclick=reset;$('save').onclick=startSave;
+$('copy').onclick=()=>run(async()=>{await navigator.clipboard.writeText(result.filter(t=>selected.has(t.id)).map((t,i)=>(i+1)+'. '+t.title+(t.artist?' — '+t.artist:'')).join('\n'));status('선택한 곡 목록을 복사했습니다.')});
+render();
 </script></body></html>
